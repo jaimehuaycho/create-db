@@ -1,0 +1,6 @@
+db-output.sql
+.env
+node_modules/
+dist/
+.DS_Store
+backups/*.sql
