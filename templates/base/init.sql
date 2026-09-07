@@ -1,6 +1,6 @@
 -- ==========================================================
--- RESET COMPLETO — elimina todo y recarga desde schema/
--- Usar solo en entornos vacíos o de desarrollo.
+-- FULL RESET — drops everything and reloads from schema/
+-- Use only on empty or development environments.
 -- ==========================================================
 
 DO $$ DECLARE

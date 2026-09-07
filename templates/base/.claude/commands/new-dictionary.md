@@ -1,44 +1,47 @@
-Genera el archivo DICTIONARY.md para una tabla de este proyecto.
+Generate the DICTIONARY.md file for a table in this project.
 
-Si el usuario no especificó qué tabla, preguntá cuál.
+If the user didn't specify which table, ask which one.
 
-Luego:
-1. Leé el `create.sql` de esa tabla para obtener columnas, tipos, constraints y FKs
-2. Leé el `data.sql` para entender qué datos iniciales maneja (útil para las reglas de negocio)
-3. Si existe `triggers.sql`, leélo para documentarlo en Notas técnicas
+Then:
+1. Read that table's `create.sql` to get columns, types, constraints, and FKs
+2. Read `data.sql` to understand what initial data it holds (useful for business rules)
+3. If `triggers.sql` exists, read it to document it under Technical notes
 
-Generá el `DICTIONARY.md` siguiendo exactamente esta plantilla:
+Write the DICTIONARY.md content in the language noted under "Documentation language" in
+`.claude/CLAUDE.md` — these instructions stay in English, but the generated file follows that setting.
 
----
-
-# {nombre_tabla}
-
-{Descripción en 1-2 líneas: qué representa esta tabla en el dominio del negocio.}
-
-## Columnas
-
-| Columna | Tipo | Nulo | Default | Descripción |
-|---------|------|------|---------|-------------|
-| {col}   | {tipo} | NO/SÍ | {default o —} | {descripción en lenguaje de negocio} |
-
-## Relaciones
-
-| Columna | Referencia | Descripción |
-|---------|------------|-------------|
-| {fk_col} | {tabla.col} | {qué representa esta relación en el negocio} |
-
-## Reglas de negocio
-
-- {regla o restricción relevante para el negocio}
-
-## Notas técnicas
-
-- {constraints, triggers, índices relevantes que no son obvios del create.sql}
+Generate the `DICTIONARY.md` following exactly this template:
 
 ---
 
-Reglas al generar:
-- Descripciones siempre en lenguaje de negocio, no técnico
-- Si una sección no aplica (sin FKs, sin reglas especiales), omitirla completamente
-- El orden de filas en Columnas debe seguir el mismo orden que en el create.sql
-- Guardarlo en: schema/{grupo-si-aplica}/{tabla}/DICTIONARY.md
+# {table_name}
+
+{1-2 line description: what this table represents in the business domain.}
+
+## Columns
+
+| Column | Type | Nullable | Default | Description |
+|--------|------|----------|---------|-------------|
+| {col}  | {type} | YES/NO | {default or —} | {description in business language} |
+
+## Relationships
+
+| Column | Reference | Description |
+|--------|-----------|--------------|
+| {fk_col} | {table.col} | {what this relationship means in the business} |
+
+## Business rules
+
+- {rule or constraint relevant to the business}
+
+## Technical notes
+
+- {constraints, triggers, indexes relevant that aren't obvious from create.sql}
+
+---
+
+Rules when generating:
+- Descriptions always in business language, not technical
+- If a section doesn't apply (no FKs, no special rules), omit it entirely
+- The row order in Columns must follow the same order as in create.sql
+- Save it to: schema/{group-if-applicable}/{table}/DICTIONARY.md

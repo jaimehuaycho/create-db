@@ -16,13 +16,15 @@ Generates a project with two independent layers:
 npx @darkj/create-db
 ```
 
-Prompts for a project name and whether you'll use Claude Code, then scaffolds the project and installs dependencies.
+Prompts for a project name, whether you'll use Claude Code, and the language for user-facing docs
+(English or Spanish), then scaffolds the project and installs dependencies.
 
 ## What gets generated
 
 ```
 my-project-db/
 ├── init.sql              ← DROP ALL + reload schema (for fresh DBs)
+├── README.md             ← in the language you picked
 ├── package.json          ← npm run build / migrate / rollback
 ├── tsconfig.json
 ├── .env.example          ← copy to .env and fill credentials
@@ -36,6 +38,9 @@ my-project-db/
 └── backups/              ← pg_dump outputs go here (gitignored)
 ```
 
+Only `README.md` and each table's `DICTIONARY.md` follow the language you pick — everything else,
+including the `.claude/` folder, is always in English.
+
 ## Available commands in the generated project
 
 ```bash
@@ -44,6 +49,9 @@ npm run migrate         # apply pending migrations to an existing DB
 npm run rollback        # revert last migration
 npm run rollback 3      # revert last 3 migrations
 ```
+
+Each run of `migrate`/`rollback` is wrapped in a single transaction — if any migration in the
+batch fails, everything applied earlier in that same run is rolled back too.
 
 ## Two workflows
 

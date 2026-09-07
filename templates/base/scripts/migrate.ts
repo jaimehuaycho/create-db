@@ -24,7 +24,7 @@ function loadEnv(): Record<string, string> {
 
 async function ensureMigrationsTable(client: Client): Promise<void> {
   await client.query(`
-    CREATE TABLE IF NOT EXISTS _migrations (
+    CREATE TABLE IF NOT EXISTS migrations (
       migration   VARCHAR(255) PRIMARY KEY,
       applied_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
     )
@@ -33,7 +33,7 @@ async function ensureMigrationsTable(client: Client): Promise<void> {
 
 async function appliedMigrations(client: Client): Promise<Set<string>> {
   const result = await client.query<{ migration: string }>(
-    "SELECT migration FROM _migrations ORDER BY migration"
+    "SELECT migration FROM migrations ORDER BY migration"
   );
   return new Set(result.rows.map((r) => r.migration));
 }
@@ -75,23 +75,25 @@ async function main(): Promise<void> {
     return;
   }
 
-  for (const name of pending) {
-    const upPath = path.join(MIGRATIONS_DIR, name, "up.sql");
-    const sql = fs.readFileSync(upPath, "utf-8");
-    console.log(`Applying: ${name}`);
-    await client.query("BEGIN");
-    try {
+  // The whole run is one transaction: if any migration in this batch fails, every
+  // migration applied earlier in the same run is rolled back too, not just the failing one.
+  await client.query("BEGIN");
+  try {
+    for (const name of pending) {
+      const upPath = path.join(MIGRATIONS_DIR, name, "up.sql");
+      const sql = fs.readFileSync(upPath, "utf-8");
+      console.log(`Applying: ${name}`);
       await client.query(sql);
-      await client.query("INSERT INTO _migrations (migration) VALUES ($1)", [name]);
-      await client.query("COMMIT");
+      await client.query("INSERT INTO migrations (migration) VALUES ($1)", [name]);
       console.log(`  ✓ Done`);
-    } catch (err) {
-      await client.query("ROLLBACK");
-      console.error(`  ✗ Failed — rolled back`);
-      console.error(err);
-      await client.end();
-      process.exit(1);
     }
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error(`  ✗ Failed — rolled back the whole batch`);
+    console.error(err);
+    await client.end();
+    process.exit(1);
   }
 
   console.log(`\nApplied ${pending.length} migration(s).`);

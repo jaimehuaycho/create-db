@@ -1,60 +1,61 @@
-Creá una nueva migración para este proyecto siguiendo el formato de carpetas.
+Create a new migration for this project following the folder format.
 
-## Paso 1 — Determinar el número siguiente
+## Step 1 — Determine the next number
 
-Listá las carpetas en `migrations/` en orden alfabético.
-El próximo número es el último + 1, con ceros a la izquierda (ej: si existe `004_...`, el siguiente es `005`).
+List the folders in `migrations/` in alphabetical order.
+The next number is the last one + 1, zero-padded (e.g. if `004_...` exists, the next is `005`).
 
-## Paso 2 — Obtener información
+## Step 2 — Get information
 
-Si el usuario no la dio, preguntá:
-- ¿Qué cambio se quiere hacer?
-- ¿Hay contexto o razón detrás del cambio? (para decidir si crear README.md)
+If the user didn't provide it, ask:
+- What change do you want to make?
+- Is there context or a reason behind the change? (to decide whether to create a README.md)
 
-Si el usuario pasó un script SQL directamente, usarlo como base para `up.sql` — ordenarlo y limpiarlo si hace falta.
+If the user passed a SQL script directly, use it as the base for `up.sql` — order and clean it up if needed.
 
-## Paso 3 — Crear la carpeta
+## Step 3 — Create the folder
 
-Nombre: `NNN_YYYYMMDD_HHMM_proposito_breve`
-- Fecha y hora actuales
-- Propósito en snake_case, breve (3-5 palabras máximo)
+Name: `NNN_YYYYMMDD_HHMM_short_purpose`
+- Current date and time
+- Purpose in snake_case, short (3-5 words max)
 
 ```
-migrations/NNN_YYYYMMDD_HHMM_proposito_breve/
+migrations/NNN_YYYYMMDD_HHMM_short_purpose/
 ├── up.sql
 ├── down.sql
-└── README.md   ← solo si hay contexto claro
+└── README.md   ← only if there's clear context
 ```
 
-## Paso 4 — Escribir up.sql
+## Step 4 — Write up.sql
 
-Aplicar el checklist:
-- ¿Columna NOT NULL nueva? → necesita DEFAULT o backfill previo
-- ¿Eliminás columna con datos? → primero migrar datos, luego DROP
-- ¿FK nueva? → la tabla referenciada ya debe existir
-- ¿Índice en tabla grande? → sugerir CONCURRENTLY
+Apply the checklist:
+- New NOT NULL column? → needs a DEFAULT or a prior backfill
+- Dropping a column with data? → migrate the data first, then DROP
+- New FK? → the referenced table must already exist
+- Index on a large table? → suggest CONCURRENTLY
 
-## Paso 5 — Escribir down.sql
+## Step 5 — Write down.sql
 
-SQL inverso al up.sql. Debe dejar la DB en el estado anterior exactamente.
-Siempre escribirlo, aunque el usuario no lo haya pedido.
+SQL that reverses up.sql. It must leave the DB exactly in its previous state.
+Always write it, even if the user didn't ask for it.
 
-## Paso 6 — Crear README.md (solo si hay contexto)
+## Step 6 — Create README.md (only if there's context)
 
-Si la migración fue planeada o el usuario explicó la razón:
+If the migration was planned or the user explained the reason:
 ```markdown
-# proposito_breve
+# short_purpose
 
-{1-3 líneas del por qué, no del qué.}
+{1-3 lines about why, not what.}
 ```
 
-Si el usuario pasó el script sin contexto: no crear README.md.
+If the user passed the script with no context: don't create README.md.
 
-## Paso 7 — Actualizar schema/
+## Step 7 — Update schema/
 
-Identificá qué archivos `create.sql` en `schema/` quedan desactualizados y actualizalos para reflejar el nuevo estado de las tablas afectadas.
+Identify which `create.sql` files in `schema/` are now outdated and update them to reflect the
+new state of the affected tables.
 
-## Paso 8 — Mostrar el comando para aplicar
+## Step 8 — Show the command to apply it
 
 ```bash
 npm run migrate

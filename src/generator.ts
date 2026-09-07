@@ -1,13 +1,20 @@
 import * as fs   from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
+import { buildReadme, Language } from './builders/readme';
 
 const TEMPLATES_DIR = path.join(__dirname, '..', 'templates');
+
+const LANGUAGE_LABELS: Record<Language, string> = {
+    en: 'English',
+    es: 'Spanish',
+};
 
 export interface GeneratorOptions {
     projectName: string;
     targetDir:   string;
     withClaude:  boolean;
+    language:    Language;
 }
 
 export function copyDir(src: string, dest: string, vars: Record<string, string> = {}, skip: string[] = []) {
@@ -32,17 +39,25 @@ export function copyDir(src: string, dest: string, vars: Record<string, string> 
     }
 }
 
-export async function generateProject({ projectName, targetDir, withClaude }: GeneratorOptions) {
+export async function generateProject({ projectName, targetDir, withClaude, language }: GeneratorOptions) {
     if (fs.existsSync(targetDir)) {
         throw new Error(`Directory "${projectName}" already exists.`);
     }
 
     // 1. Copy template files (skip .claude if not needed)
+    // DOC_LANGUAGE_LABEL only affects .claude/CLAUDE.md — it tells Claude which language to
+    // write user-facing docs (README.md, table DICTIONARY.md) in. The .claude/ prose itself
+    // always stays in English, regardless of this choice.
     const skip = withClaude ? [] : ['.claude'];
-    copyDir(path.join(TEMPLATES_DIR, 'base'), targetDir, { PROJECT_NAME: projectName }, skip);
+    const vars = { PROJECT_NAME: projectName, DOC_LANGUAGE_LABEL: LANGUAGE_LABELS[language] };
+    copyDir(path.join(TEMPLATES_DIR, 'base'), targetDir, vars, skip);
     console.log(`  ✓ Template files copied${withClaude ? ' (with .claude)' : ''}`);
 
-    // 2. Generate package.json with the project name and scripts (no pinned versions)
+    // 2. Generate the project README in the chosen language
+    fs.writeFileSync(path.join(targetDir, 'README.md'), buildReadme(projectName, language));
+    console.log(`  ✓ README.md generated (${LANGUAGE_LABELS[language]})`);
+
+    // 3. Generate package.json with the project name and scripts (no pinned versions)
     const pkg = {
         name:    projectName,
         version: '1.0.0',
@@ -58,7 +73,7 @@ export async function generateProject({ projectName, targetDir, withClaude }: Ge
     );
     console.log('  ✓ package.json generated');
 
-    // 3. Install dependencies (latest versions at scaffold time)
+    // 4. Install dependencies (latest versions at scaffold time)
     console.log('  Installing dependencies...');
     execSync('npm install pg', { cwd: targetDir, stdio: 'inherit' });
     execSync('npm install -D tsx typescript @types/node @types/pg', { cwd: targetDir, stdio: 'inherit' });

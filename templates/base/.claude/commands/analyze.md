@@ -1,18 +1,18 @@
-Analiza la base de datos de este proyecto siguiendo estos pasos en orden:
+Analyze this project's database following these steps in order:
 
-1. Lee `schema/init.sql` para ver el orden global: qué grupos y tablas standalone existen
-2. Por cada grupo, lee su `init.sql` para ver las tablas que contiene y su orden de dependencia
-3. Por cada tabla, lee su `create.sql` para ver estructura de columnas, tipos, constraints y FKs
-4. Lee cada `data.sql` para identificar qué datos son de catálogo/configuración inicial
-5. Lee cada `triggers.sql` donde exista para entender lógica automática en la DB
-6. Lee `migrations/` en orden para ver la historia de cambios desde el baseline
+1. Read `schema/init.sql` to see the global order: which groups and standalone tables exist
+2. For each group, read its `init.sql` to see the tables it contains and their dependency order
+3. For each table, read its `create.sql` to see column structure, types, constraints, and FKs
+4. Read each `data.sql` to identify which data is catalog/initial configuration
+5. Read each `triggers.sql` where it exists to understand automatic logic in the DB
+6. Read `migrations/` in order to see the history of changes since the baseline
 
-Con todo eso, produce un reporte estructurado que incluya:
+With all that, produce a structured report that includes:
 
-- **Resumen**: qué hace esta base de datos, en una oración
-- **Grupos y tablas**: lista jerárquica de grupos → tablas con descripción de cada una
-- **Relaciones clave**: las FKs más importantes y qué representan
-- **Datos de catálogo**: qué tablas tienen datos iniciales y qué contienen
-- **Lógica en DB**: triggers existentes y qué hacen
-- **Historia de cambios**: qué migraciones hay y qué cambió en cada una
-- **Observaciones**: algo que llame la atención (diseño, dependencias, datos faltantes, etc.)
+- **Summary**: what this database does, in one sentence
+- **Groups and tables**: hierarchical list of groups → tables with a description of each
+- **Key relationships**: the most important FKs and what they represent
+- **Catalog data**: which tables have initial data and what it contains
+- **Logic in the DB**: existing triggers and what they do
+- **Change history**: which migrations exist and what changed in each
+- **Observations**: anything noteworthy (design, dependencies, missing data, etc.)

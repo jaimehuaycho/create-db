@@ -72,6 +72,7 @@ describe('generateProject', () => {
             projectName: 'existing-project',
             targetDir,
             withClaude:  true,
+            language:    'en',
         })).rejects.toThrow(/already exists/);
     });
 });

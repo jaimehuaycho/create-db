@@ -1,83 +1,92 @@
 # {{PROJECT_NAME}}
 
-Base de datos PostgreSQL — generada con `create-db`.
-Mi rol aquí es asistir en el diseño, organización, análisis y evolución de esta DB.
+PostgreSQL database — generated with `create-db`.
+My role here is to assist with the design, organization, analysis, and evolution of this database.
 
 ---
 
-## Cómo funciona
+## Documentation language
 
-### Dos capas independientes
+User-facing docs — `README.md` and each table's `DICTIONARY.md` — are written in **{{DOC_LANGUAGE_LABEL}}**.
+Everything else (this file, `.claude/rules/`, `.claude/commands/`, code comments) stays in English,
+regardless of that choice.
+
+---
+
+## How it works
+
+### Two independent layers
 
 ```
-schema/       → diseño actual: qué tablas existen y cómo están definidas
-migrations/   → historia: qué cambió, en qué orden, ya aplicado a DBs reales
+schema/       → current design: which tables exist and how they're defined
+migrations/   → history: what changed, in what order, already applied to real databases
 ```
 
-Editar `schema/` no afecta una DB existente. Para cambiar una DB con datos, siempre hay que crear una migración.
+Editing `schema/` does not affect an existing database. To change a database that has data,
+a migration must always be created.
 
-### Dos flujos
+### Two workflows
 
-| Situación | Comando |
+| Situation | Command |
 |---|---|
-| DB vacía (dev, CI, nuevo entorno) | `psql -U user -d dbname -f init.sql` |
-| DB existente con datos reales | `npm run migrate` |
+| Empty DB (dev, CI, new environment) | `psql -U user -d dbname -f init.sql` |
+| Existing DB with real data | `npm run migrate` |
 
 ### Scripts
 
-| Comando | Hace | Necesita DB |
+| Command | Does | Needs a DB |
 |---|---|---|
-| `npm run build` | Fusiona todo `schema/` en `db-output.sql` siguiendo los `\i` recursivamente | No |
-| `init.sql` | DROP de todo + carga `schema/` desde cero | Sí |
-| `npm run migrate` | Aplica solo las migraciones de `migrations/` aún no registradas en `_migrations` | Sí |
-| `npm run rollback [N]` | Revierte las últimas N migraciones ejecutando su `down.sql` (default: 1) | Sí |
+| `npm run build` | Merges all of `schema/` into `db-output.sql`, following the `\i` recursively | No |
+| `init.sql` | Drops everything + loads `schema/` from scratch | Yes |
+| `npm run migrate` | Applies only the `migrations/` not yet registered in `migrations` | Yes |
+| `npm run rollback [N]` | Reverts the last N migrations by running their `down.sql` (default: 1) | Yes |
 
-### Estructura del schema
+### Schema structure
 
 ```
 schema/
-├── init.sql                  ← orden global (dependencias primero)
-├── tabla-standalone/         ← tabla transversal a varios dominios
+├── init.sql                  ← global order (dependencies first)
+├── standalone-table/         ← table shared across several domains
 │   ├── create.sql
 │   ├── data.sql
 │   ├── init.sql
 │   └── DICTIONARY.md
-└── nombre-grupo/             ← dominio lógico (auth, orders, catalog…)
-    ├── init.sql              ← orden dentro del grupo
-    └── tabla/
+└── group-name/                ← logical domain (auth, orders, catalog…)
+    ├── init.sql               ← order within the group
+    └── table/
         ├── create.sql
         ├── data.sql
-        ├── triggers.sql      ← solo si aplica
+        ├── triggers.sql       ← only if it applies
         ├── init.sql
         └── DICTIONARY.md
 ```
 
-El orden de dependencias es **siempre manual**. Quien referencia va después del referenciado.
+Dependency order is **always manual**. Whatever references another table goes after the referenced one.
 
 ---
 
-## Comandos disponibles
+## Available commands
 
-- `/analyze` — análisis rápido de la DB actual (estructura, relaciones, catálogos, triggers)
-- `/new-migration` — guía interactiva para crear una migración correctamente
-- `/new-dictionary` — genera el `DICTIONARY.md` de una tabla a partir de su `create.sql`
-- `/build` — corre `npm run build` y explica el `db-output.sql` generado
-- `/backup` — crea un dump de la DB con nombre y ubicación correctos
+- `/analyze` — quick analysis of the current DB (structure, relationships, catalogs, triggers)
+- `/new-migration` — interactive guide to correctly create a migration
+- `/new-dictionary` — generates a table's `DICTIONARY.md` from its `create.sql`
+- `/build` — runs `npm run build` and explains the generated `db-output.sql`
+- `/backup` — creates a DB dump with the correct name and location
 
 ---
 
 ## Backups
 
-Los dumps van en `backups/` con formato: `YYYYMMDD_HHMMSS_descripcion.sql`
+Dumps go in `backups/` with the format: `YYYYMMDD_HHMMSS_description.sql`
 
 ```bash
-pg_dump -U user -d dbname -F p -f backups/$(date +%Y%m%d_%H%M%S)_descripcion.sql
+pg_dump -U user -d dbname -F p -f backups/$(date +%Y%m%d_%H%M%S)_description.sql
 ```
 
-Los archivos `.sql` dentro de `backups/` están en `.gitignore` — no se suben al repo.
+The `.sql` files inside `backups/` are in `.gitignore` — they are not pushed to the repo.
 
 ---
 
-## Learnings de este proyecto
+## Learnings from this project
 
-<!-- Aquí se van agregando decisiones, patrones y convenciones específicas de esta DB -->
+<!-- Decisions, patterns, and conventions specific to this DB get added here -->

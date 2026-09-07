@@ -41,7 +41,7 @@ async function main(): Promise<void> {
   await client.connect();
 
   const tableCheck = await client.query<{ exists: boolean }>(
-    "SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = '_migrations') AS exists"
+    "SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'migrations') AS exists"
   );
   if (!tableCheck.rows[0].exists) {
     console.log("No applied migrations to revert.");
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
   }
 
   const result = await client.query<{ migration: string }>(
-    "SELECT migration FROM _migrations ORDER BY migration DESC LIMIT $1",
+    "SELECT migration FROM migrations ORDER BY migration DESC LIMIT $1",
     [steps]
   );
 
@@ -60,28 +60,28 @@ async function main(): Promise<void> {
     return;
   }
 
-  for (const { migration } of result.rows) {
-    const downPath = path.join(MIGRATIONS_DIR, migration, "down.sql");
-    if (!fs.existsSync(downPath)) {
-      console.error(`No down.sql for migration: ${migration}`);
-      await client.end();
-      process.exit(1);
-    }
-    const sql = fs.readFileSync(downPath, "utf-8");
-    console.log(`Reverting: ${migration}`);
-    await client.query("BEGIN");
-    try {
-      await client.query("DELETE FROM _migrations WHERE migration = $1", [migration]);
+  // The whole run is one transaction: if any down.sql in this batch fails, every
+  // migration reverted earlier in the same run is rolled back too.
+  await client.query("BEGIN");
+  try {
+    for (const { migration } of result.rows) {
+      const downPath = path.join(MIGRATIONS_DIR, migration, "down.sql");
+      if (!fs.existsSync(downPath)) {
+        throw new Error(`No down.sql for migration: ${migration}`);
+      }
+      const sql = fs.readFileSync(downPath, "utf-8");
+      console.log(`Reverting: ${migration}`);
+      await client.query("DELETE FROM migrations WHERE migration = $1", [migration]);
       await client.query(sql);
-      await client.query("COMMIT");
       console.log(`  ✓ Reverted`);
-    } catch (err) {
-      await client.query("ROLLBACK");
-      console.error(`  ✗ Failed — rolled back`);
-      console.error(err);
-      await client.end();
-      process.exit(1);
     }
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error(`  ✗ Failed — rolled back the whole batch`);
+    console.error(err);
+    await client.end();
+    process.exit(1);
   }
 
   console.log(`\nReverted ${result.rows.length} migration(s).`);

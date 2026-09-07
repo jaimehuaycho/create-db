@@ -20,6 +20,16 @@ async function main() {
     });
     if (p.isCancel(useClaude)) { p.cancel('Cancelled.'); process.exit(0); }
 
+    const language = await p.select({
+        message: 'Language for README.md and table dictionaries',
+        options: [
+            { value: 'en', label: 'English' },
+            { value: 'es', label: 'Español' },
+        ],
+        initialValue: 'en',
+    });
+    if (p.isCancel(language)) { p.cancel('Cancelled.'); process.exit(0); }
+
     const name      = projectName as string;
     const targetDir = path.join(process.cwd(), name);
 
@@ -27,7 +37,12 @@ async function main() {
     console.log();
 
     try {
-        await generateProject({ projectName: name, targetDir, withClaude: useClaude as boolean });
+        await generateProject({
+            projectName: name,
+            targetDir,
+            withClaude: useClaude as boolean,
+            language: language as 'en' | 'es',
+        });
     } catch (err) {
         p.log.error(String(err));
         process.exit(1);

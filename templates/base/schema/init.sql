@@ -1,10 +1,10 @@
 -- ==========================================================
 -- SCHEMA LOAD ORDER
--- Rutas siempre desde la raíz del proyecto. Dependencias primero.
+-- Paths are always from the project root. Dependencies first.
 -- ==========================================================
 
--- Tabla standalone (sin grupo):
--- \i schema/mi-tabla/init.sql
+-- Standalone table (no group):
+-- \i schema/my-table/init.sql
 
--- Grupo de tablas:
--- \i schema/mi-grupo/init.sql
+-- Table group:
+-- \i schema/my-group/init.sql
