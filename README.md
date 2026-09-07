@@ -67,7 +67,7 @@ npm run migrate
 
 ## Requirements
 
-- Node.js >= 18
+- Node.js >= 20
 - PostgreSQL
 
 ## Getting started
