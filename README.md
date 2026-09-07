@@ -1,8 +1,7 @@
 # @darkj/create-db
 
 [![CI](https://github.com/jaimehuaycho/create-db/actions/workflows/ci.yml/badge.svg)](https://github.com/jaimehuaycho/create-db/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/%40darkj%2Fcreate-db.svg)](https://www.npmjs.com/package/@darkj/create-db)
-[![license](https://img.shields.io/npm/l/%40darkj%2Fcreate-db.svg)](./LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 CLI to scaffold PostgreSQL database projects with a modular, maintainable structure.
 
