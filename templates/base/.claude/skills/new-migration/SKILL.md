@@ -1,3 +1,13 @@
+---
+name: new-migration
+description: Create a migration for a structural or data change and keep schema/, dictionaries and the registry in sync. Use whenever the database structure changes.
+argument-hint: [change-or-sql]
+---
+
+# /new-migration
+
+Arguments: `$ARGUMENTS`
+
 Create a new migration for this project following the folder format.
 
 ## Step 1 — Determine the next number
@@ -54,12 +64,16 @@ If the user passed the script with no context: don't create README.md.
 Identify which `create.sql` files in `schema/` are now outdated and update them to reflect the
 new state of the affected tables.
 
-## Step 8 — Refresh the registry
+## Step 8 — Update the dictionaries
+
+Update the `DICTIONARY.md` of every affected table.
+
+## Step 9 — Refresh the registry
 
 Run `npm run build`. It adds the new migration to `migrations/registry.sql`, so databases created
 with `init.sql` do not run it again. Commit that file together with the migration.
 
-## Step 9 — Show the command to apply it
+## Step 10 — Show the command to apply it
 
 ```bash
 npm run migrate

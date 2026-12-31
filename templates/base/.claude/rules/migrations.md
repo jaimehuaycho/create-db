@@ -8,7 +8,7 @@ paths:
 ## Fundamental principle
 
 `migrations/` is **append-only** and **immutable**. Only new folders get added, at the end.
-Never edit the `up.sql` of an already-applied migration — if there's a mistake, create a new
+Never edit the `up.sql` of a committed or applied migration — if there's a mistake, create a new
 migration that fixes it.
 
 ## Structure of each migration
@@ -125,10 +125,8 @@ How it works:
 
 **`down.sql` must exist.** If it doesn't, the script stops without reverting anything.
 
-## Common error
+## When the database and the table disagree
 
-If `npm run migrate` says it's up to date but the changes don't show up:
-```sql
-DELETE FROM migrations WHERE name = 'NNN_YYYYMMDD_HHMM_name';
-```
-Then run `npm run migrate` again. Or create a new migration with the missing change.
+If `migrate` says it is up to date but a change is missing, do not delete rows to force a re-run:
+that runs the SQL again on a database that may have part of it. Check what the database really has,
+then write a new migration with what is missing. See `/troubleshoot`.

@@ -1,3 +1,13 @@
+---
+name: new-dictionary
+description: Generate or update a table's DICTIONARY.md from its create.sql. Use when a table is created or changed.
+argument-hint: [table]
+---
+
+# /new-dictionary
+
+Arguments: `$ARGUMENTS`
+
 Generate the DICTIONARY.md file for a table in this project.
 
 If the user didn't specify which table, ask which one.

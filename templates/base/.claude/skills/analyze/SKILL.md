@@ -1,3 +1,10 @@
+---
+name: analyze
+description: Report what this database contains, its groups, relationships, catalog data, triggers and history. Use to get oriented.
+---
+
+# /analyze
+
 Analyze this project's database following these steps in order:
 
 1. Read `schema/init.sql` to see the global order: which groups and standalone tables exist
@@ -5,7 +12,7 @@ Analyze this project's database following these steps in order:
 3. For each table, read its `create.sql` to see column structure, types, constraints, and FKs
 4. Read each `data.sql` to identify which data is catalog/initial configuration
 5. Read each `triggers.sql` where it exists to understand automatic logic in the DB
-6. Read `migrations/` in order to see the history of changes since the baseline
+6. Read `migrations/` in order to see the history of changes over time
 
 With all that, produce a structured report that includes:
 

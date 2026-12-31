@@ -1,8 +1,19 @@
+---
+name: backup
+description: Create a dump of the database in backups/
+disable-model-invocation: true
+argument-hint: [description]
+---
+
+# /backup
+
+Arguments: `$ARGUMENTS` (short description; ask if empty)
+
 Create a database backup in the `backups/` directory.
 
 First read `.env` to get the credentials (DB_HOST, DB_PORT, DB_USER, DB_NAME).
 
-Ask for a short description of the backup (e.g. "before_migration_005", "pre_launch", "post_seed").
+If no description was given, ask for a short one of the backup (e.g. "before_migration_005", "pre_launch", "post_seed").
 
 Then show the exact command to run:
 

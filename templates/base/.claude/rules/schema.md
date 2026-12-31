@@ -5,6 +5,13 @@ paths:
 
 # Rules for working in schema/
 
+## A schema change also needs a migration
+
+`schema/` is the current design; databases that already exist only change through `migrations/`.
+Whenever you add, alter or drop something here: create the migration (`/new-migration`), update the
+table's `DICTIONARY.md`, and run `npm run build`. Skip the migration only while the change has never
+been committed or applied anywhere.
+
 ## Fundamental rule for paths in init.sql
 
 **All paths in every `init.sql` must be absolute from the project root.**
@@ -54,6 +61,7 @@ touch schema/my-table/create.sql schema/my-table/data.sql schema/my-table/init.s
 ```
 
 - Add `\i schema/my-table/init.sql` to `schema/init.sql` in the correct position
+- Create its `DICTIONARY.md` (`/new-dictionary`)
 
 ## How to add a group
 
