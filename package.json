@@ -19,7 +19,7 @@
     "access": "public"
   },
   "bin": {
-    "create-db": "./dist/index.js"
+    "create-db": "dist/index.js"
   },
   "scripts": {
     "build":          "tsc",
