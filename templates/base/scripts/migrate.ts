@@ -17,25 +17,33 @@ function loadEnv(): Record<string, string> {
     if (!trimmed || trimmed.startsWith("#")) continue;
     const eq = trimmed.indexOf("=");
     if (eq === -1) continue;
-    env[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim();
+    const value = trimmed.slice(eq + 1).trim();
+    env[trimmed.slice(0, eq).trim()] = value.replace(/^(["'])(.*)\1$/, "$2");
   }
   return env;
+}
+
+// Same table shape TypeORM uses, so both tools can share one database
+function migrationTimestamp(name: string): number {
+  const match = name.match(/_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})_/);
+  if (!match) return Date.now();
+  const [, year, month, day, hour, minute] = match.map(Number);
+  return Date.UTC(year, month - 1, day, hour, minute);
 }
 
 async function ensureMigrationsTable(client: Client): Promise<void> {
   await client.query(`
     CREATE TABLE IF NOT EXISTS migrations (
-      migration   VARCHAR(255) PRIMARY KEY,
-      applied_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+      id          SERIAL   PRIMARY KEY,
+      "timestamp" BIGINT   NOT NULL,
+      name        VARCHAR  NOT NULL
     )
   `);
 }
 
 async function appliedMigrations(client: Client): Promise<Set<string>> {
-  const result = await client.query<{ migration: string }>(
-    "SELECT migration FROM migrations ORDER BY migration"
-  );
-  return new Set(result.rows.map((r) => r.migration));
+  const result = await client.query<{ name: string }>("SELECT name FROM migrations");
+  return new Set(result.rows.map((r) => r.name));
 }
 
 function pendingMigrations(applied: Set<string>): string[] {
@@ -84,13 +92,17 @@ async function main(): Promise<void> {
       const sql = fs.readFileSync(upPath, "utf-8");
       console.log(`Applying: ${name}`);
       await client.query(sql);
-      await client.query("INSERT INTO migrations (migration) VALUES ($1)", [name]);
+      await client.query('INSERT INTO migrations ("timestamp", name) VALUES ($1, $2)', [
+        migrationTimestamp(name),
+        name,
+      ]);
       console.log(`  ✓ Done`);
     }
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");
     console.error(`  ✗ Failed — rolled back the whole batch`);
+    console.error("  If the database already has this change, do not edit the migration: see README.md.");
     console.error(err);
     await client.end();
     process.exit(1);

@@ -3,6 +3,8 @@
 -- Use only on empty or development environments.
 -- ==========================================================
 
+\set ON_ERROR_STOP on
+
 DO $$ DECLARE
     r RECORD;
 BEGIN
@@ -12,3 +14,6 @@ BEGIN
 END $$;
 
 \i schema/init.sql
+
+-- Marks the migrations already included in schema/ (run `npm run build` to refresh it)
+\i migrations/registry.sql

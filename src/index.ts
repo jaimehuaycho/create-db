@@ -7,7 +7,8 @@ async function main() {
     console.log();
     p.intro('create-db');
 
-    const projectName = await p.text({
+    // `create-db mi-db` usa el argumento como nombre y se salta la pregunta
+    const projectName = process.argv[2]?.trim() || await p.text({
         message:     'Project name',
         placeholder: 'my-project-db',
         validate:    (v) => !v.trim() ? 'Project name is required.' : undefined,

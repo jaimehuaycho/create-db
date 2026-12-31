@@ -17,7 +17,8 @@ function loadEnv(): Record<string, string> {
     if (!trimmed || trimmed.startsWith("#")) continue;
     const eq = trimmed.indexOf("=");
     if (eq === -1) continue;
-    env[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim();
+    const value = trimmed.slice(eq + 1).trim();
+    env[trimmed.slice(0, eq).trim()] = value.replace(/^(["'])(.*)\1$/, "$2");
   }
   return env;
 }
@@ -49,8 +50,8 @@ async function main(): Promise<void> {
     return;
   }
 
-  const result = await client.query<{ migration: string }>(
-    "SELECT migration FROM migrations ORDER BY migration DESC LIMIT $1",
+  const result = await client.query<{ id: number; name: string }>(
+    "SELECT id, name FROM migrations ORDER BY id DESC LIMIT $1",
     [steps]
   );
 
@@ -64,14 +65,14 @@ async function main(): Promise<void> {
   // migration reverted earlier in the same run is rolled back too.
   await client.query("BEGIN");
   try {
-    for (const { migration } of result.rows) {
-      const downPath = path.join(MIGRATIONS_DIR, migration, "down.sql");
+    for (const { id, name } of result.rows) {
+      const downPath = path.join(MIGRATIONS_DIR, name, "down.sql");
       if (!fs.existsSync(downPath)) {
-        throw new Error(`No down.sql for migration: ${migration}`);
+        throw new Error(`No down.sql for migration: ${name}`);
       }
       const sql = fs.readFileSync(downPath, "utf-8");
-      console.log(`Reverting: ${migration}`);
-      await client.query("DELETE FROM migrations WHERE migration = $1", [migration]);
+      console.log(`Reverting: ${name}`);
+      await client.query("DELETE FROM migrations WHERE id = $1", [id]);
       await client.query(sql);
       console.log(`  ✓ Reverted`);
     }

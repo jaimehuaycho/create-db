@@ -37,6 +37,18 @@ psql -U user -d dbname -f init.sql
 npm run migrate
 \`\`\`
 
+## Working with migrations
+
+Every change goes in two places: a new migration and \`schema/\`. Then run \`npm run build\` and
+commit everything, including \`migrations/registry.sql\`.
+
+- A database created with \`init.sql\` already has every change. \`init.sql\` records the existing
+  migrations as applied without running them, so \`npm run migrate\` only applies newer ones
+- \`init.sql\` deletes all tables and their data
+- If \`migrate\` fails, nothing from that run is applied. If it failed because the database already
+  has the change, check it and record it:
+  \`INSERT INTO migrations ("timestamp", name) VALUES (0, 'folder_name');\`
+
 ## Getting started
 
 \`\`\`bash
@@ -76,6 +88,18 @@ psql -U user -d dbname -f init.sql
 \`\`\`bash
 npm run migrate
 \`\`\`
+
+## Cómo trabajar con migraciones
+
+Cada cambio va en dos lugares: una migración nueva y \`schema/\`. Después corre \`npm run build\`
+y commitea todo, incluido \`migrations/registry.sql\`.
+
+- Una base creada con \`init.sql\` ya tiene todos los cambios. \`init.sql\` anota las migraciones
+  existentes como aplicadas sin ejecutarlas, así \`npm run migrate\` solo aplica las nuevas
+- \`init.sql\` borra todas las tablas y sus datos
+- Si \`migrate\` falla, no se aplica nada de esa corrida. Si falló porque la base ya tiene el
+  cambio, compruébalo y anótalo:
+  \`INSERT INTO migrations ("timestamp", name) VALUES (0, 'nombre_de_carpeta');\`
 
 ## Cómo empezar
 

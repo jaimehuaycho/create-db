@@ -7,7 +7,7 @@ npm run build
 Then read the generated `db-output.sql` file and report:
 - How many tables/groups were included
 - The final load order (useful for spotting dependency errors)
-- Whether there's any `[WARN] Not found` warning in the script's output
+- If the build failed, which referenced files were not found
 
 If the user wants to use the output to initialize a DB:
 ```bash

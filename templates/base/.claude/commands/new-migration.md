@@ -32,7 +32,6 @@ Apply the checklist:
 - New NOT NULL column? → needs a DEFAULT or a prior backfill
 - Dropping a column with data? → migrate the data first, then DROP
 - New FK? → the referenced table must already exist
-- Index on a large table? → suggest CONCURRENTLY
 
 ## Step 5 — Write down.sql
 
@@ -55,7 +54,12 @@ If the user passed the script with no context: don't create README.md.
 Identify which `create.sql` files in `schema/` are now outdated and update them to reflect the
 new state of the affected tables.
 
-## Step 8 — Show the command to apply it
+## Step 8 — Refresh the registry
+
+Run `npm run build`. It adds the new migration to `migrations/registry.sql`, so databases created
+with `init.sql` do not run it again. Commit that file together with the migration.
+
+## Step 9 — Show the command to apply it
 
 ```bash
 npm run migrate

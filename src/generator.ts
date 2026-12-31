@@ -62,10 +62,11 @@ export async function generateProject({ projectName, targetDir, withClaude, lang
     fs.writeFileSync(path.join(targetDir, 'README.md'), buildReadme(projectName, language));
     console.log(`  ✓ README.md generated (${LANGUAGE_LABELS[language]})`);
 
-    // 3. Generate package.json with the project name and scripts (no pinned versions)
+    // 3. Generate package.json with the project name and scripts 
     const pkg = {
         name:    projectName,
         version: '1.0.0',
+        private: true,
         scripts: {
             build:    'tsx scripts/build.ts',
             migrate:  'tsx scripts/migrate.ts',
@@ -78,9 +79,9 @@ export async function generateProject({ projectName, targetDir, withClaude, lang
     );
     console.log('  ✓ package.json generated');
 
-    // 4. Install dependencies (latest versions at scaffold time)
+    // 4. Install dependencies (pinned to a major so a new release cannot break the project)
     console.log('  Installing dependencies...');
-    execSync('npm install pg', { cwd: targetDir, stdio: 'inherit' });
-    execSync('npm install -D tsx typescript @types/node @types/pg', { cwd: targetDir, stdio: 'inherit' });
+    execSync('npm install pg@^8', { cwd: targetDir, stdio: 'inherit' });
+    execSync('npm install -D tsx@^4 typescript@^5 @types/node@^20 @types/pg@^8', { cwd: targetDir, stdio: 'inherit' });
     console.log('  ✓ Dependencies installed');
 }
