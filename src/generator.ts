@@ -17,6 +17,11 @@ export interface GeneratorOptions {
     language:    Language;
 }
 
+// npm excluye los .gitignore del paquete publicado, así que el template lo guarda sin el punto
+const RENAMED_FILES: Record<string, string> = {
+    gitignore: '.gitignore',
+};
+
 export function copyDir(src: string, dest: string, vars: Record<string, string> = {}, skip: string[] = []) {
     fs.mkdirSync(dest, { recursive: true });
 
@@ -24,7 +29,7 @@ export function copyDir(src: string, dest: string, vars: Record<string, string> 
         if (skip.includes(entry.name)) continue;
 
         const srcPath  = path.join(src, entry.name);
-        const destPath = path.join(dest, entry.name);
+        const destPath = path.join(dest, RENAMED_FILES[entry.name] ?? entry.name);
 
         if (entry.isDirectory()) {
             copyDir(srcPath, destPath, vars, skip);

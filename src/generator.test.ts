@@ -45,6 +45,16 @@ describe('copyDir', () => {
         expect(initSql).toBe('-- schema for my-project-db\n');
     });
 
+    it('writes the base template gitignore as .gitignore', () => {
+        tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'create-db-copydir-'));
+        const dest = path.join(tmpRoot, 'dest');
+
+        copyDir(path.join(__dirname, '..', 'templates', 'base'), dest);
+
+        expect(fs.readFileSync(path.join(dest, '.gitignore'), 'utf-8')).toContain('.env');
+        expect(fs.existsSync(path.join(dest, 'gitignore'))).toBe(false);
+    });
+
     it('skips entries named in the skip list', () => {
         const src = makeSrc();
         const dest = path.join(tmpRoot, 'dest');
